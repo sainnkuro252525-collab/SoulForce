@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Number詳細</title>
+
+  <style>
+    body { background:#f5f5dc; font-family:sans-serif; margin:0; }
+    header { background:black; color:white; padding:15px; }
+    nav { background:#ddd; padding:10px; }
+    main {
+      padding:20px;
+      background:white;
+      margin:20px;
+      border:1px solid black;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>SOULFORCE DATABASE</h1>
+</header>
+
+<nav>
+  <a href="index.html">ホーム</a>
+  <a href="post.html">投稿</a>
+</nav>
+
+<main id="content">読み込み中...</main>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCITRqh1Bh47_4nqPcKkhGIVwIJHNe_MLY",
+  authDomain: "soulforce-483c9.firebaseapp.com",
+  projectId: "soulforce-483c9",
+  storageBucket: "soulforce-483c9.firebasestorage.app",
+  messagingSenderId: "926772006884",
+  appId: "1:926772006884:web:eb33becf3f4fdacfae41f1"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+function parse(text) {
+  if (!text) return "";
+  return text.replace(/\[HIDDEN\](.*?)\[\/HIDDEN\]/g,
+    '<span onclick="this.style.color=\'black\'" style="background:black;color:black;cursor:pointer;">$1</span>'
+  );
+}
+
+const params = new URLSearchParams(location.search);
+const id = params.get("id");
+
+const content = document.getElementById("content");
+
+async function load() {
+
+  try {
+    const snapshot = await getDocs(collection(db, "numbers"));
+
+    let item = null;
+
+    snapshot.forEach(doc => {
+      const data = doc.data();
+      if (data.id === id) {
+        item = data;
+      }
+    });
+
+    if (item) {
+      content.innerHTML = `
+        <h2>Number-${item.id} : ${item.name}</h2>
+
+        <p><strong>クラス:</strong> ${item.class}</p>
+        <p><strong>収容難度:</strong> ${item.level}</p>
+
+        ${item.abnormal ? `<p><strong>異常性指数:</strong> ${item.abnormal}</p>` : ""}
+        ${item.endstage ? `<p><strong>終焉段階指標:</strong> ${item.endstage}</p>` : ""}
+
+        <h3>クラス収容規定</h3>
+        <p>${parse(item.rule)}</p>
+
+        <h3>現収容方法</h3>
+        <p>${parse(item.method)}</p>
+
+        <h3>特徴</h3>
+        <p>${parse(item.feature)}</p>
+
+        <h3>被害状況</h3>
+        <p>${parse(item.damage)}</p>
+
+        <hr>
+        <p>※Numberについて深くは考えないでください。</p>
+      `;
+    } else {
+      content.innerHTML = "<p>データが見つかりません</p>";
+    }
+
+  } catch (e) {
+    console.error(e);
+    content.innerHTML = "読み込み失敗（Console見て）";
+  }
+
+}
+
+load();
+
+</script>
+
+</body>
+</html>

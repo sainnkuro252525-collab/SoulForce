@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>SoulForce Database</title>
+
+  <style>
+    body { background:#f5f5dc; font-family:sans-serif; margin:0; }
+    header { background:black; color:white; padding:15px; }
+    nav { background:#ddd; padding:10px; }
+    main { padding:20px; }
+
+    .box {
+      border:1px solid black;
+      padding:10px;
+      margin-bottom:10px;
+      background:white;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>SOULFORCE DATABASE</h1>
+</header>
+
+<nav>
+  <a href="index.html">ホーム</a>
+  <a href="post.html">投稿</a>
+</nav>
+
+<main>
+  <h2>Number一覧</h2>
+
+  <input id="search" placeholder="検索（名前・番号）" oninput="update()">
+
+  <select id="sort" onchange="update()">
+    <option value="id">番号順</option>
+    <option value="class">クラス順</option>
+  </select>
+
+  <div id="list"></div>
+</main>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCITRqh1Bh47_4nqPcKkhGIVwIJHNe_MLY",
+  authDomain: "soulforce-483c9.firebaseapp.com",
+  projectId: "soulforce-483c9",
+  storageBucket: "soulforce-483c9.firebasestorage.app",
+  messagingSenderId: "926772006884",
+  appId: "1:926772006884:web:eb33becf3f4fdacfae41f1"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const list = document.getElementById("list");
+
+let allData = [];
+
+// 🔥 Firebaseから読み込み
+async function load() {
+
+  list.innerHTML = "読み込み中...";
+
+  try {
+    const snapshot = await getDocs(collection(db, "numbers"));
+
+    allData = [];
+
+    snapshot.forEach(doc => {
+      allData.push(doc.data());
+    });
+
+    update();
+
+  } catch (e) {
+    console.error(e);
+    list.innerHTML = "読み込み失敗（Console見て）";
+  }
+}
+
+// 🔍 検索＋並び替え
+window.update = function() {
+
+  list.innerHTML = "";
+
+  const search = document.getElementById("search").value.toLowerCase();
+  const sort = document.getElementById("sort").value;
+
+  let data = [...allData];
+
+  // 検索
+  data = data.filter(item =>
+    (item.name || "").toLowerCase().includes(search) ||
+    (item.id || "").toLowerCase().includes(search)
+  );
+
+  // 並び替え
+  if (sort === "id") {
+    data.sort((a, b) => (a.id || "").localeCompare(b.id || ""));
+  }
+
+  if (sort === "class") {
+    const order = ["WHITE","Gray","GREEN","BLUE","RED","BLACK","Palette","END"];
+    data.sort((a, b) =>
+      order.indexOf(a.class) - order.indexOf(b.class)
+    );
+  }
+
+  // 表示
+  data.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "box";
+
+    div.innerHTML = `
+      <h3>
+        <a href="view.html?id=${item.id}">
+          Number-${item.id} : ${item.name}
+        </a>
+      </h3>
+      <p>クラス: ${item.class}</p>
+      <p>収容難度: ${item.level}</p>
+    `;
+
+    list.appendChild(div);
+  });
+}
+
+// 初回読み込み
+load();
+
+</script>
+
+</body>
+</html>

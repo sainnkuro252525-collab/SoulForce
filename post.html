@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>投稿</title>
+
+  <style>
+    body { background:#f5f5dc; font-family:sans-serif; margin:0; }
+    header { background:black; color:white; padding:15px; }
+    nav { background:#ddd; padding:10px; }
+    main { padding:20px; }
+    input, textarea, select { width:100%; margin-bottom:10px; }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>Number投稿</h1>
+</header>
+
+<nav>
+  <a href="index.html">ホーム</a>
+  <a href="post.html">投稿</a>
+</nav>
+
+<main>
+
+<p>識別番号</p>
+<input id="num">
+
+<p>識別コード（英語・任意）</p>
+<input id="code">
+
+<p>名前</p>
+<input id="name">
+
+<p>クラス</p>
+<select id="class">
+  <option>WHITE</option>
+  <option>Gray</option>
+  <option>GREEN</option>
+  <option>BLUE</option>
+  <option>RED</option>
+  <option>BLACK</option>
+  <option>Palette</option>
+  <option>END</option>
+</select>
+
+<p>収容難度</p>
+<select id="level">
+  <option>A</option>
+  <option>B</option>
+  <option>C</option>
+  <option>D</option>
+  <option>E</option>
+</select>
+
+<p>異常性指数（数字のみ）</p>
+<input id="abnormal">
+
+<p>終焉段階指標（漢数字）</p>
+<input id="endstage">
+
+<p>クラス収容規定</p>
+<textarea id="rule"></textarea>
+
+<p>現収容方法</p>
+<textarea id="method"></textarea>
+
+<p>特徴</p>
+<textarea id="feature"></textarea>
+
+<p>被害状況</p>
+<textarea id="damage"></textarea>
+
+<!-- 🔥 onclick消してこれにする -->
+<button id="postBtn">投稿</button>
+
+</main>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCITRqh1Bh47_4nqPcKkhGIVwIJHNe_MLY",
+  authDomain: "soulforce-483c9.firebaseapp.com",
+  projectId: "soulforce-483c9",
+  storageBucket: "soulforce-483c9.firebasestorage.app",
+  messagingSenderId: "926772006884",
+  appId: "1:926772006884:web:eb33becf3f4fdacfae41f1"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// 🔥 投稿処理
+async function postData() {
+
+  console.log("ボタン押された！"); // ←確認用
+
+  const num = document.getElementById("num").value;
+  const codeInput = document.getElementById("code").value;
+  const code = codeInput.toUpperCase();
+
+  if (!num) {
+    alert("番号を入力して！");
+    return;
+  }
+
+  if (code && !/^[A-Z]+$/.test(code)) {
+    alert("英語だけ入れて！");
+    return;
+  }
+
+  const id = code ? num + "-" + code : num;
+
+  const item = {
+    id: id,
+    name: document.getElementById("name").value,
+    class: document.getElementById("class").value,
+    level: document.getElementById("level").value,
+    rule: document.getElementById("rule").value,
+    method: document.getElementById("method").value,
+    feature: document.getElementById("feature").value,
+    damage: document.getElementById("damage").value,
+    abnormal: document.getElementById("abnormal").value,
+    endstage: document.getElementById("endstage").value
+  };
+
+  try {
+    await addDoc(collection(db, "numbers"), item);
+    alert("投稿成功！");
+  } catch (e) {
+    console.error(e);
+    alert("エラー（F12で確認）");
+  }
+
+}
+
+// 🔥 ボタンとつなぐ（超重要）
+document.getElementById("postBtn").addEventListener("click", postData);
+
+</script>
+
+</body>
+</html>
